@@ -9,7 +9,8 @@ app:
 workflows:
   test_generate_changelog_by_commit:
     envs:
-    - TEST_APP_BRANCH: master
+    # Pinned so that new commits on the sample app's master don't change the expected changelog
+    - TEST_APP_COMMIT: 064806204231aaf07b96bd4e05fafd2aa712c7a8
     - EXPECTED_CHANGELOG: |
         * [0648062] Bump git from 1.5.0 to 1.11.0
         * [12633f8] Tool-248 firebase (#7)
@@ -26,7 +27,8 @@ workflows:
 
   test_env_vars_in_commits:
     envs:
-    - TEST_APP_BRANCH: e2e/commit-with-env-var
+    # Head of the e2e/commit-with-env-var branch
+    - TEST_APP_COMMIT: a4a0294ce89bd828f959950779e0b024ff2b8400
     - EXPECTED_CHANGELOG: |
         * [a4a0294] This is a commit with an env var: $HOME
         * [0648062] Bump git from 1.5.0 to 1.11.0
@@ -55,14 +57,13 @@ workflows:
     - git::https://github.com/bitrise-steplib/bitrise-step-simple-git-clone.git:
         inputs:
         - repository_url: $TEST_APP_URL
-        - branch: $TEST_APP_BRANCH
+        - commit: $TEST_APP_COMMIT
         - clone_into_dir: $WORKDIR
     - path::./:
         title: Step Test
         inputs:
         - working_dir: $WORKDIR
         - repository_url: $TEST_APP_URL
-        - branch: $TEST_APP_BRANCH
   _check_changelog:
     steps:
     - script:
